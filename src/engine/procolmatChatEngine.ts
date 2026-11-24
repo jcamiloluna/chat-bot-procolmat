@@ -33,6 +33,9 @@ export const SUGERENCIAS_INICIALES: string[] = [
   "¿Qué es PROCOLMAT?",
 ];
 
+// Identidad con la que el asistente se presenta al responder
+export const IDENTIDAD_ASISTENTE = `Asistente Digital Virtual de ${EMPRESA_PROCOLMAT.nombre}`;
+
 // Normalización básica sin tildes ni puntuación
 function normalizeBase(text: string): string {
   return text
@@ -152,7 +155,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   ) {
     return {
       sender: "bot",
-      text: `Puedes comunicarte directamente con un asesor comercial de ${EMPRESA_PROCOLMAT.nombre} para recibir orientación de obra, confirmar vigencia de precios o coordinar tu pedido.`,
+      text: `Soy el ${IDENTIDAD_ASISTENTE}. Puedes comunicarte directamente con un asesor comercial de ${EMPRESA_PROCOLMAT.nombre} para recibir orientación de obra, confirmar vigencia de precios o coordinar tu pedido.`,
       fuentes: [FUENTES_PROCOLMAT.pdf, FUENTES_PROCOLMAT.web],
       whatsappCta: {
         label: `Agendar / Hablar con asesor (${EMPRESA_PROCOLMAT.whatsappNumero})`,
@@ -479,7 +482,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   ) {
     return {
       sender: "bot",
-      text: `Hola. Soy el asistente virtual de ${EMPRESA_PROCOLMAT.nombre} (${EMPRESA_PROCOLMAT.razonSocial}). Puedo ayudarte a consultar precios, presentaciones y especificaciones de nuestros pegantes, estucos, masillas, impermeabilizantes, lechadas y pinturas. ¿Qué producto o información necesitas?`,
+      text: `Hola. Soy el ${IDENTIDAD_ASISTENTE} (${EMPRESA_PROCOLMAT.razonSocial}). Puedo ayudarte a consultar precios, presentaciones y especificaciones de nuestros pegantes, estucos, masillas, impermeabilizantes, lechadas y pinturas. ¿Qué producto o información necesitas?`,
       fuentes: [FUENTES_PROCOLMAT.web, FUENTES_PROCOLMAT.pdf],
       sugerencias: SUGERENCIAS_INICIALES.slice(0, 4),
     };
@@ -488,7 +491,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   // 6. FALLBACK OBLIGATORIO POR FALTA DE INFORMACIÓN O CONSULTA FUERA DE ALCANCE
   return {
     sender: "bot",
-    text: "Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
+    text: `Soy el ${IDENTIDAD_ASISTENTE}. Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor`,
     esFallback: true,
     fuentes: [FUENTES_PROCOLMAT.pdf, FUENTES_PROCOLMAT.web],
     whatsappCta: {

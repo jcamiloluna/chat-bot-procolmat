@@ -156,12 +156,24 @@ describe("Respuestas del asistente a preguntas frecuentes", () => {
     expect(reply.whatsappCta).toBeUndefined();
   });
 
+  it("se identifica como asistente digital virtual al saludar y al ceder a un asesor", () => {
+    expect(generateBotResponse("hola").text).toContain(
+      "Asistente Digital Virtual de PROCOLMAT",
+    );
+    expect(generateBotResponse("quiero hablar con un asesor").text).toContain(
+      "Asistente Digital Virtual de PROCOLMAT",
+    );
+    expect(generateBotResponse("asdfghjkl ñ").text).toContain(
+      "Asistente Digital Virtual de PROCOLMAT",
+    );
+  });
+
   it("deriva a un asesor cuando no entiende la pregunta", () => {
     const raw = "asdfghjkl ñ";
     const reply = generateBotResponse(raw);
     expect(reply.esFallback).toBe(true);
     expect(reply.text).toBe(
-      "Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
+      "Soy el Asistente Digital Virtual de PROCOLMAT. Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
     );
     expect(reply.whatsappCta?.url).toContain(encodeURIComponent(raw));
   });
