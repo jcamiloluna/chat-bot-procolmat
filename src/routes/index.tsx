@@ -82,15 +82,19 @@ function App() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Barra superior limpia de 3 zonas */}
-      <header className="bg-card border-b border-border sticky top-0 z-20">
+      <header className="bg-card/85 backdrop-blur border-b border-border sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href={EMPRESA_PROCOLMAT.sitioWebUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-lg font-bold tracking-tight text-foreground whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brand-orange rounded"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brand-orange rounded"
           >
-            {EMPRESA_PROCOLMAT.nombre}
+            <span className="w-8 h-8 rounded-lg bg-header text-brand-orange font-display font-extrabold text-sm flex items-center justify-center">P</span>
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-base font-bold tracking-tight text-foreground">{EMPRESA_PROCOLMAT.nombre}</span>
+              <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mt-1">Centro de atención</span>
+            </span>
           </a>
 
           <nav
@@ -139,7 +143,7 @@ function App() {
       </header>
 
       {/* Área principal centrada y sin sobrecarga visual */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <ProcolmatChat
           messages={messages}
           isThinking={isThinking}
