@@ -33,7 +33,7 @@ export const SUGERENCIAS_INICIALES: string[] = [
   "¿Qué es PROCOLMAT?",
 ];
 
-// Identidad con la que el asistente se presenta al responder
+// Identidad que el asistente solo revela cuando le preguntan cómo se llama
 export const IDENTIDAD_ASISTENTE = `Asistente Digital Virtual de ${EMPRESA_PROCOLMAT.nombre}`;
 
 // Normalización básica sin tildes ni puntuación
@@ -138,6 +138,50 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   const anyMatch = (terms: string[]) =>
     terms.some((term) => fuzzyIncludes(normalized, tokens, term));
 
+  // 0. El usuario pregunta cómo se llama o qué es quien responde
+  if (
+    anyMatch([
+      "como te llamas",
+      "como se llama",
+      "cual es tu nombre",
+      "cual es su nombre",
+      "cual es el nombre",
+      "tu nombre",
+      "su nombre",
+      "quien eres",
+      "que eres",
+      "eres una ia",
+      "eres ia",
+      "eres un bot",
+      "eres un robot",
+      "eres humano",
+      "eres una inteligencia artificial",
+      "eres un chatbot",
+      "con quien hablo",
+      "con quien estoy hablando",
+      "quien contesta",
+      "quien me responde",
+      "nombre del asistente",
+    ])
+  ) {
+    return {
+      sender: "bot",
+      text: `Soy el ${IDENTIDAD_ASISTENTE} (${EMPRESA_PROCOLMAT.razonSocial}). Respondo con la información publicada en el catálogo de precios, las fichas técnicas y la información corporativa de ${EMPRESA_PROCOLMAT.nombre}. No soy una persona: para decisiones de compra, confirmación de precios o especificaciones de obra, te conecto con un asesor.`,
+      fuentes: [FUENTES_PROCOLMAT.web, FUENTES_PROCOLMAT.pdf],
+      whatsappCta: {
+        label: `Hablar con un asesor (${EMPRESA_PROCOLMAT.whatsappNumero})`,
+        url: buildWhatsAppLink(
+          "Hola PROCOLMAT, quiero hablar con un asesor comercial."
+        ),
+      },
+      sugerencias: [
+        "Ver catálogo de productos",
+        "Pegante para porcelanato",
+        "¿Realizan envíos a domicilio?",
+      ],
+    };
+  }
+
   // 1. Escalamiento explícito a asesor / contacto / cita
   if (
     anyMatch([
@@ -155,7 +199,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   ) {
     return {
       sender: "bot",
-      text: `Soy el ${IDENTIDAD_ASISTENTE}. Puedes comunicarte directamente con un asesor comercial de ${EMPRESA_PROCOLMAT.nombre} para recibir orientación de obra, confirmar vigencia de precios o coordinar tu pedido.`,
+      text: `Puedes comunicarte directamente con un asesor comercial de ${EMPRESA_PROCOLMAT.nombre} para recibir orientación de obra, confirmar vigencia de precios o coordinar tu pedido.`,
       fuentes: [FUENTES_PROCOLMAT.pdf, FUENTES_PROCOLMAT.web],
       whatsappCta: {
         label: `Agendar / Hablar con asesor (${EMPRESA_PROCOLMAT.whatsappNumero})`,
@@ -482,7 +526,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   ) {
     return {
       sender: "bot",
-      text: `Hola. Soy el ${IDENTIDAD_ASISTENTE} (${EMPRESA_PROCOLMAT.razonSocial}). Puedo ayudarte a consultar precios, presentaciones y especificaciones de nuestros pegantes, estucos, masillas, impermeabilizantes, lechadas y pinturas. ¿Qué producto o información necesitas?`,
+      text: `Hola. Soy el asistente virtual de ${EMPRESA_PROCOLMAT.nombre} (${EMPRESA_PROCOLMAT.razonSocial}). Puedo ayudarte a consultar precios, presentaciones y especificaciones de nuestros pegantes, estucos, masillas, impermeabilizantes, lechadas y pinturas. ¿Qué producto o información necesitas?`,
       fuentes: [FUENTES_PROCOLMAT.web, FUENTES_PROCOLMAT.pdf],
       sugerencias: SUGERENCIAS_INICIALES.slice(0, 4),
     };
@@ -491,7 +535,7 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
   // 6. FALLBACK OBLIGATORIO POR FALTA DE INFORMACIÓN O CONSULTA FUERA DE ALCANCE
   return {
     sender: "bot",
-    text: `Soy el ${IDENTIDAD_ASISTENTE}. Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor`,
+    text: "Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
     esFallback: true,
     fuentes: [FUENTES_PROCOLMAT.pdf, FUENTES_PROCOLMAT.web],
     whatsappCta: {

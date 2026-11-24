@@ -13,11 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { EMPRESA_PROCOLMAT } from "../data/catalogoProcolmat";
-import {
-  IDENTIDAD_ASISTENTE,
-  type ChatMessage,
-  SUGERENCIAS_INICIALES,
-} from "../engine/procolmatChatEngine";
+import { type ChatMessage, SUGERENCIAS_INICIALES } from "../engine/procolmatChatEngine";
 
 interface ProcolmatChatProps {
   messages: ChatMessage[];
@@ -73,7 +69,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
 
   return (
     <section
-      aria-label={IDENTIDAD_ASISTENTE}
+      aria-label="Asistente Virtual PROCOLMAT"
       className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.12)] h-[calc(100vh-10.5rem)] min-h-[600px]"
     >
       {/* Barra de identidad del asistente */}
@@ -82,7 +78,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
           <BotAvatar />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground leading-tight font-display">
-              {IDENTIDAD_ASISTENTE}
+              Asistente Virtual {EMPRESA_PROCOLMAT.nombre}
             </p>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground leading-tight mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
@@ -112,7 +108,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
         <Info className="w-4 h-4 text-brand-orange mt-0.5 shrink-0" aria-hidden="true" />
         <p className="text-xs leading-relaxed text-foreground/80">
           <strong className="font-semibold text-foreground">
-            Estás hablando con {IDENTIDAD_ASISTENTE}, una IA que puede cometer errores.
+            Estás hablando con una IA y esta puede cometer errores.
           </strong>{" "}
           Confirma precios, disponibilidad y especificaciones con un asesor de{" "}
           {EMPRESA_PROCOLMAT.nombre}.
@@ -131,9 +127,8 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                 ¿En qué podemos ayudarte hoy?
               </h1>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-prose">
-                Soy el {IDENTIDAD_ASISTENTE}. {EMPRESA_PROCOLMAT.lema} Consulta
-                pegantes, estucos, masillas, impermeabilizantes, lechadas,
-                pinturas o información corporativa.
+                {EMPRESA_PROCOLMAT.lema} Consulta pegantes, estucos, masillas,
+                impermeabilizantes, lechadas, pinturas o información corporativa.
               </p>
             </div>
 
@@ -186,7 +181,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
               <BotAvatar />
               <div className="flex-1 min-w-0 max-w-5xl space-y-3">
                 <div className="flex items-baseline gap-2 text-xs">
-                  <span className="font-semibold text-foreground">{IDENTIDAD_ASISTENTE}</span>
+                  <span className="font-semibold text-foreground">Asistente IA</span>
                   <span className="font-mono tabular-nums text-muted-foreground">{msg.timestamp}</span>
                 </div>
 
@@ -255,8 +250,8 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                     <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground leading-relaxed">
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
                       {nFuentes > 0
-                        ? `Respuesta de ${IDENTIDAD_ASISTENTE}, generada con IA a partir de ${nFuentes} fuente(s) oficial(es). Verifica los datos importantes.`
-                        : `Respuesta de ${IDENTIDAD_ASISTENTE}, generada con IA sin fuentes verificadas: úsala solo como guía.`}
+                        ? `Respuesta generada con IA a partir de ${nFuentes} fuente(s) oficial(es). Verifica los datos importantes.`
+                        : "Respuesta generada con IA sin fuentes verificadas: úsala solo como guía."}
                     </p>
                   </div>
                 </div>
@@ -289,9 +284,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-orange thinking-dot-2" />
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-orange thinking-dot-3" />
               </div>
-              <span className="text-xs text-muted-foreground">
-                {IDENTIDAD_ASISTENTE} está consultando las fuentes oficiales…
-              </span>
+              <span className="text-xs text-muted-foreground">Consultando fuentes oficiales…</span>
             </div>
           </div>
         )}

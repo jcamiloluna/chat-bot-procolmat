@@ -156,16 +156,22 @@ describe("Respuestas del asistente a preguntas frecuentes", () => {
     expect(reply.whatsappCta).toBeUndefined();
   });
 
-  it("se identifica como asistente digital virtual al saludar y al ceder a un asesor", () => {
-    expect(generateBotResponse("hola").text).toContain(
-      "Asistente Digital Virtual de PROCOLMAT",
-    );
-    expect(generateBotResponse("quiero hablar con un asesor").text).toContain(
-      "Asistente Digital Virtual de PROCOLMAT",
-    );
-    expect(generateBotResponse("asdfghjkl ñ").text).toContain(
-      "Asistente Digital Virtual de PROCOLMAT",
-    );
+  it("dice cómo se llama solo cuando le preguntan por su nombre", () => {
+    const reply = generateBotResponse("¿cómo te llamas?");
+    expect(reply.text).toContain("Asistente Digital Virtual de PROCOLMAT");
+    expect(reply.whatsappCta?.url).toContain("wa.me/573175152559");
+
+    for (const input of [
+      "¿qué pegante sirve para porcelanato?",
+      "Precios de impermeabilizante acrílico",
+      "¿Qué es PROCOLMAT?",
+      "hola",
+      "asdfghjkl ñ",
+    ]) {
+      expect(generateBotResponse(input).text).not.toContain(
+        "Asistente Digital Virtual",
+      );
+    }
   });
 
   it("deriva a un asesor cuando no entiende la pregunta", () => {
@@ -173,7 +179,7 @@ describe("Respuestas del asistente a preguntas frecuentes", () => {
     const reply = generateBotResponse(raw);
     expect(reply.esFallback).toBe(true);
     expect(reply.text).toBe(
-      "Soy el Asistente Digital Virtual de PROCOLMAT. Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
+      "Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
     );
     expect(reply.whatsappCta?.url).toContain(encodeURIComponent(raw));
   });
