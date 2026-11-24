@@ -85,7 +85,11 @@ function fuzzyIncludes(normalizedInput: string, inputTokens: string[], phrase: s
 
   if (normalizedInput.includes(normPhrase)) return true;
 
-  const phraseTokens = normPhrase.split(" ").filter((t) => t.length >= 2);
+  // Las palabras con dígitos (ej. "tipo 1" vs "tipo 2") son relevantes aunque sean cortas:
+  // si se descartan, "tipo 2" coincide igual con "tipo 1" y "tipo 3" y muestra precios equivocados.
+  const phraseTokens = normPhrase
+    .split(" ")
+    .filter((t) => t.length >= 2 || /[0-9]/.test(t));
   if (phraseTokens.length === 0) return false;
 
   // Cada palabra relevante de la frase debe coincidir de forma exacta, fonética o por distancia Levenshtein
