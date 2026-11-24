@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ProcolmatChat } from "@/components/ProcolmatChat";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { EMPRESA_PROCOLMAT, FUENTES_PROCOLMAT } from "@/data/catalogoProcolmat";
 import { type ChatMessage, generateBotResponse } from "@/engine/procolmatChatEngine";
 
@@ -79,28 +80,28 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-[#111315]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Barra superior limpia de 3 zonas */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <header className="bg-card border-b border-border sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href={EMPRESA_PROCOLMAT.sitioWebUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-lg font-bold tracking-tight text-[#111315] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#FF9119] rounded"
+            className="text-lg font-bold tracking-tight text-foreground whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brand-orange rounded"
           >
             {EMPRESA_PROCOLMAT.nombre}
           </a>
 
           <nav
             aria-label="Fuentes oficiales de PROCOLMAT"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground"
           >
             <a
               href={FUENTES_PROCOLMAT.web.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-foreground hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Sitio web
             </a>
@@ -108,7 +109,7 @@ function App() {
               href={FUENTES_PROCOLMAT.csv.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-foreground hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Precios CSV
             </a>
@@ -116,18 +117,19 @@ function App() {
               href={FUENTES_PROCOLMAT.pdf.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-foreground hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Información PDF
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             <a
               href={EMPRESA_PROCOLMAT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#111315] bg-[#FF9119] hover:bg-[#e57f10] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9119]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-brand-black bg-brand-orange hover:bg-brand-orange-hover rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
             >
               <span>Hablar con asesor</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -147,10 +149,10 @@ function App() {
       </main>
 
       {/* Pie de página discreto */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="border-t border-border bg-card">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
           <p>
-            <span className="font-semibold text-[#1E2B3D]">
+            <span className="font-semibold text-brand-navy">
               {EMPRESA_PROCOLMAT.nombre}
             </span>{" "}
             · {EMPRESA_PROCOLMAT.razonSocial} · {EMPRESA_PROCOLMAT.ciudadBase}
@@ -160,7 +162,7 @@ function App() {
               href={EMPRESA_PROCOLMAT.sitioWebUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111315] transition-colors"
+              className="hover:text-foreground transition-colors"
             >
               {EMPRESA_PROCOLMAT.sitioWeb}
             </a>
@@ -169,7 +171,7 @@ function App() {
               href={EMPRESA_PROCOLMAT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono tabular-nums hover:text-[#111315] transition-colors"
+              className="font-mono tabular-nums hover:text-foreground transition-colors"
             >
               {EMPRESA_PROCOLMAT.whatsappNumero}
             </a>
