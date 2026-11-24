@@ -83,7 +83,7 @@ function App() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Barra superior limpia de 3 zonas */}
       <header className="bg-card/85 backdrop-blur border-b border-border sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href={EMPRESA_PROCOLMAT.sitioWebUrl}
             target="_blank"
@@ -143,7 +143,7 @@ function App() {
       </header>
 
       {/* Área principal centrada y sin sobrecarga visual */}
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6">
         <ProcolmatChat
           messages={messages}
           isThinking={isThinking}
@@ -154,7 +154,7 @@ function App() {
 
       {/* Pie de página discreto */}
       <footer className="border-t border-border bg-card">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
           <p>
             <span className="font-semibold text-brand-navy">
               {EMPRESA_PROCOLMAT.nombre}

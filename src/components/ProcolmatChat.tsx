@@ -70,7 +70,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
   return (
     <section
       aria-label="Asistente Virtual PROCOLMAT"
-      className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.12)] h-[calc(100vh-12rem)] min-h-[560px] max-h-[820px]"
+      className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.12)] h-[calc(100vh-10.5rem)] min-h-[600px]"
     >
       {/* Barra de identidad del asistente */}
       <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-border bg-card shrink-0">
@@ -116,9 +116,9 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
       </div>
 
       {/* Cuerpo */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 bg-background">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 space-y-7 bg-background">
         {isEmptyState && (
-          <div className="h-full flex flex-col justify-center max-w-xl mx-auto space-y-8">
+          <div className="h-full flex flex-col justify-center max-w-3xl mx-auto space-y-8">
             <div className="space-y-3">
               <div className="w-11 h-11 rounded-xl bg-header text-brand-orange flex items-center justify-center">
                 <MessageSquareText className="w-5 h-5" aria-hidden="true" />
@@ -136,7 +136,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Consultas frecuentes
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {SUGERENCIAS_INICIALES.map((sug) => (
                   <button
                     key={sug}
@@ -162,7 +162,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
           if (msg.sender === "user") {
             return (
               <div key={msg.id} className="flex justify-end">
-                <div className="max-w-[85%] sm:max-w-[72%]">
+                <div className="max-w-[85%] sm:max-w-[60%]">
                   <div className="bg-header text-header-foreground rounded-2xl rounded-tr-md px-4 py-2.5 text-sm leading-relaxed shadow-sm">
                     <p className="whitespace-pre-line">{msg.text}</p>
                   </div>
@@ -179,14 +179,14 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
           return (
             <div key={msg.id} className="flex items-start gap-3">
               <BotAvatar />
-              <div className="flex-1 min-w-0 max-w-[92%] space-y-3">
+              <div className="flex-1 min-w-0 max-w-5xl space-y-3">
                 <div className="flex items-baseline gap-2 text-xs">
                   <span className="font-semibold text-foreground">Asistente IA</span>
                   <span className="font-mono tabular-nums text-muted-foreground">{msg.timestamp}</span>
                 </div>
 
                 <div className="bg-card border border-border rounded-2xl rounded-tl-md px-4 py-3.5 space-y-3.5 shadow-sm">
-                  <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{msg.text}</p>
+                  <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground/90">{msg.text}</p>
 
                   {msg.productos && msg.productos.length > 0 && (
                     <div className="border border-border rounded-xl overflow-hidden">
