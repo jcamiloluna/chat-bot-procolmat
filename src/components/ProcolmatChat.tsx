@@ -20,6 +20,7 @@ interface ProcolmatChatProps {
   isThinking: boolean;
   onSendMessage: (text: string) => void;
   onReset: () => void;
+  mode: "local" | "openrouter";
 }
 
 const SourceIcon: FC<{ id: "web" | "csv" | "pdf" }> = ({ id }) => {
@@ -40,6 +41,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
   isThinking,
   onSendMessage,
   onReset,
+  mode,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -82,7 +84,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
             </p>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground leading-tight mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
-              Inteligencia artificial · Catálogo y fichas oficiales
+              {mode === "local" ? "Motor local por reglas · Sin envío al proveedor" : "OpenRouter · Evidencia del catálogo local"}
             </p>
           </div>
         </div>
@@ -250,8 +252,8 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                     <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground leading-relaxed">
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
                       {nFuentes > 0
-                        ? `Respuesta generada con IA a partir de ${nFuentes} fuente(s) oficial(es). Verifica los datos importantes.`
-                        : "Respuesta generada con IA sin fuentes verificadas: úsala solo como guía."}
+                        ? `Respuesta basada en ${nFuentes} fuente(s) de referencia. Verifica los datos importantes.`
+                        : "Sin evidencia verificada: consulta con un asesor."}
                     </p>
                   </div>
                 </div>

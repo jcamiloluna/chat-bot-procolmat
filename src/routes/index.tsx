@@ -1,10 +1,15 @@
 import { useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
 import { ProcolmatChat } from "@/components/ProcolmatChat";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { EMPRESA_PROCOLMAT, FUENTES_PROCOLMAT } from "@/data/catalogoProcolmat";
 import { type ChatMessage, generateBotResponse } from "@/engine/procolmatChatEngine";
+import { chatStatus, sendChat } from "@/lib/procolmat.functions";
+import { containsProbablePII, PRIVACY_WARNING } from "@/lib/privacy";
+import type { ChatResult } from "@/lib/chat-contract";
 
 function getTimeLabel(): string {
   return new Date().toLocaleTimeString("es-CO", {
@@ -18,6 +23,9 @@ const TITLE = "PROCOLMAT — Asistente virtual de materiales";
 const DESC = "Consulta precios, fichas técnicas y preguntas frecuentes de PROCOLMAT, fabricante colombiano de acabados para la construcción.";
 
 export const Route = createFileRoute("/")({
+  loader: () => chatStatus(),
+  errorComponent: () => <p className="p-6">No se pudo cargar el estado del chat. Recarga la página.</p>,
+  notFoundComponent: () => <p>Chat no encontrado.</p>,
   head: () => ({
     meta: [
       { title: TITLE },
@@ -32,18 +40,29 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
+  const provider = Route.useLoaderData();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isThinking, setIsThinking] = useState(false);
-  const thinkingTimerRef = useRef<number | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [lastResult, setLastResult] = useState<ChatResult | null>(null);
+  const requestVersion = useRef(0);
+  const send = useServerFn(sendChat);
+  const mutation = useMutation({ mutationFn: send });
 
-  const handleSendMessage = (text: string) => {
+  const handleSendMessage = async (text: string) => {
     const cleanText = text.trim();
     if (!cleanText || isThinking) return;
-
-    if (thinkingTimerRef.current !== null) {
-      window.clearTimeout(thinkingTimerRef.current);
-      thinkingTimerRef.current = null;
+    if (cleanText.length > 1200) {
+      setNotice("Reduce la consulta a un máximo de 1200 caracteres.");
+      return;
     }
+    if (containsProbablePII(cleanText)) {
+      setNotice(PRIVACY_WARNING);
+      return;
+    }
+    setNotice("");
+    const version = ++requestVersion.current;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -55,9 +74,16 @@ function App() {
     setMessages((prev) => [...prev, userMsg]);
     setIsThinking(true);
 
-    // Simulación realista del estado "pensando" (preparado para futura latencia de API)
-    thinkingTimerRef.current = window.setTimeout(() => {
-      const reply = generateBotResponse(cleanText);
+    try {
+      // Without consent the query stays in the browser, even if a key exists.
+      const result = consent && provider.configured
+        ? await mutation.mutateAsync({ data: { text: cleanText, consent } })
+        : null;
+      if (version !== requestVersion.current) return;
+      const reply = result?.reply ?? generateBotResponse(cleanText);
+      if (reply.whatsappCta) reply.whatsappCta = { ...reply.whatsappCta, url: EMPRESA_PROCOLMAT.whatsappUrl };
+      setLastResult(result);
+      if (result) setNotice(result.notice);
       const botMsg: ChatMessage = {
         ...reply,
         id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -65,18 +91,20 @@ function App() {
       };
 
       setMessages((prev) => [...prev, botMsg]);
-      setIsThinking(false);
-      thinkingTimerRef.current = null;
-    }, 750);
+    } catch {
+      if (version === requestVersion.current) setNotice("No se pudo contactar al servidor. No se cambió de modelo; puedes elegir modo local.");
+    } finally {
+      if (version === requestVersion.current) setIsThinking(false);
+    }
   };
 
   const handleReset = () => {
-    if (thinkingTimerRef.current !== null) {
-      window.clearTimeout(thinkingTimerRef.current);
-      thinkingTimerRef.current = null;
-    }
+    requestVersion.current++;
     setIsThinking(false);
     setMessages([]);
+    setNotice("");
+    setLastResult(null);
+    setConsent(false);
   };
 
   return (
@@ -144,11 +172,26 @@ function App() {
 
       {/* Área principal centrada y sin sobrecarga visual */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6">
+        <div className="mb-4 rounded-xl border border-border bg-card p-4 space-y-2 text-sm">
+          <div className="flex flex-wrap justify-between gap-2">
+            <strong>{provider.configured && consent ? `OpenRouter · ${provider.model}` : "Modo local por reglas"}</strong>
+            <Link to="/evaluacion" className="underline underline-offset-4">Evaluación de modelos</Link>
+          </div>
+          {!provider.configured && <p>Falta configurar OPENROUTER_API_KEY en el servidor. El chat sigue disponible localmente, sin enviar consultas a OpenRouter.</p>}
+          {provider.configured && <label className="flex items-start gap-2">
+            <input type="checkbox" checked={consent} disabled={isThinking} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
+            <span>Autorizo enviar mis consultas sin datos personales y los campos de catálogo recuperados a OpenRouter y sus proveedores para responder. No se enviará el historial. Puedo retirar el permiso y continuar localmente. <a href="https://openrouter.ai/docs/guides/privacy/data-collection" target="_blank" rel="noreferrer" className="underline">Política de privacidad</a>.</span>
+          </label>}
+          <p className="text-xs text-muted-foreground">No se guardan conversaciones. Se solicitan proveedores sin recopilación y con ZDR; existen excepciones legales. El detector de datos personales es preventivo y puede equivocarse.</p>
+          {notice && <p role="alert" className="text-sm font-medium">{notice}</p>}
+          {lastResult && <details className="text-xs"><summary>Campos y herramientas usados</summary><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify({ modo: lastResult.mode, modelo: lastResult.model, campos: lastResult.usedFields, evidencias: lastResult.evidenceIds, herramientas: lastResult.toolCalls }, null, 2)}</pre></details>}
+        </div>
         <ProcolmatChat
           messages={messages}
           isThinking={isThinking}
           onSendMessage={handleSendMessage}
           onReset={handleReset}
+          mode={provider.configured && consent ? "openrouter" : "local"}
         />
       </main>
 

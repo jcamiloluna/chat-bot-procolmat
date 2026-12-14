@@ -1,3 +1,5 @@
+import { containsProbablePII } from "@/lib/privacy";
+
 export interface ProductoProcolmatCSV {
   categoria: string;
   producto: string;
@@ -50,7 +52,7 @@ export const FUENTES_PROCOLMAT: Record<"web" | "csv" | "pdf", FuenteVerificable>
 };
 
 export function buildWhatsAppLink(mensajePrefill?: string): string {
-  if (!mensajePrefill) return EMPRESA_PROCOLMAT.whatsappUrl;
+  if (!mensajePrefill || containsProbablePII(mensajePrefill)) return EMPRESA_PROCOLMAT.whatsappUrl;
   return `${EMPRESA_PROCOLMAT.whatsappUrl}?text=${encodeURIComponent(mensajePrefill)}`;
 }
 
