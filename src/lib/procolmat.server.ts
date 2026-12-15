@@ -49,7 +49,7 @@ export async function answer(text: string, consent: boolean, evaluationModel?: s
     { role: "user", content: text },
   ];
   const started = performance.now();
-  const usages: { prompt_tokens?: number; completion_tokens?: number; cost?: number }[] = [];
+  const usages: { prompt_tokens?: number | undefined; completion_tokens?: number | undefined; cost?: number | undefined }[] = [];
   const trace: string[] = [];
   const abort = AbortSignal.timeout(45000);
   const call = async (tools: boolean) => {
