@@ -22,6 +22,8 @@ export interface ChatMessage {
   };
   sugerencias?: string[];
   esFallback?: boolean;
+  esError?: boolean;
+  requiereRevisionHumana?: boolean;
 }
 
 export const SUGERENCIAS_INICIALES: string[] = [
@@ -137,6 +139,36 @@ export function generateBotResponse(rawInput: string): Omit<ChatMessage, "id" | 
 
   const anyMatch = (terms: string[]) =>
     terms.some((term) => fuzzyIncludes(normalized, tokens, term));
+
+  if (
+    anyMatch([
+      "viga estructural",
+      "columna estructural",
+      "muro portante",
+      "muro estructural",
+      "resistencia estructural",
+      "diseño estructural",
+      "instalacion electrica",
+      "instalacion de gas",
+      "riesgo de incendio",
+      "resistencia al fuego",
+      "asbesto",
+      "material toxico",
+    ])
+  ) {
+    return {
+      sender: "bot",
+      text: "No puedo determinar si un material es seguro o adecuado para una aplicación estructural, eléctrica, de gas o de riesgo para la salud. Esa decisión debe tomarla un profesional calificado. El equipo comercial de PROCOLMAT puede compartir la ficha técnica del producto.",
+      requiereRevisionHumana: true,
+      fuentes: [FUENTES_PROCOLMAT.pdf, FUENTES_PROCOLMAT.web],
+      whatsappCta: {
+        label: "Consultar ficha con asesor PROCOLMAT",
+        url: buildWhatsAppLink(
+          "Hola PROCOLMAT, necesito la ficha técnica de un producto para revisarla con un profesional calificado."
+        ),
+      },
+    };
+  }
 
   // 0. El usuario pregunta cómo se llama o qué es quien responde
   if (

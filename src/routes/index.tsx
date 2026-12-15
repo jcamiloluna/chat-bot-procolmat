@@ -92,10 +92,56 @@ function App() {
 
       setMessages((prev) => [...prev, botMsg]);
     } catch {
-      if (version === requestVersion.current) setNotice("No se pudo contactar al servidor. No se cambió de modelo; puedes elegir modo local.");
+      if (version === requestVersion.current) {
+        setNotice(
+          "No se pudo contactar al servidor. No se cambió de modelo; puedes elegir modo local o hablar con el equipo comercial.",
+        );
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `error-${Date.now()}`,
+            sender: "bot",
+            text: "No pude obtener una respuesta verificada ahora. Intenta de nuevo en modo local o contacta con un asesor comercial de PROCOLMAT.",
+            timestamp: getTimeLabel(),
+            esError: true,
+            whatsappCta: {
+              label: "Hablar con asesor PROCOLMAT",
+              url: EMPRESA_PROCOLMAT.whatsappUrl,
+            },
+          },
+        ]);
+      }
     } finally {
       if (version === requestVersion.current) setIsThinking(false);
     }
+  };
+
+  const handleShowErrorExample = () => {
+    requestVersion.current++;
+    setIsThinking(false);
+    setNotice(
+      "Ejemplo ilustrativo del estado de error; no se realizó una consulta al servidor.",
+    );
+    setLastResult(null);
+    setMessages([
+      {
+        id: "example-user-error",
+        sender: "user",
+        text: "¿Puedes confirmar si hay inventario disponible hoy?",
+        timestamp: getTimeLabel(),
+      },
+      {
+        id: "example-bot-error",
+        sender: "bot",
+        text: "No pude obtener una respuesta verificada ahora. No voy a inventar la disponibilidad. Intenta de nuevo o habla con un asesor comercial de PROCOLMAT.",
+        timestamp: getTimeLabel(),
+        esError: true,
+        whatsappCta: {
+          label: "Hablar con asesor PROCOLMAT",
+          url: EMPRESA_PROCOLMAT.whatsappUrl,
+        },
+      },
+    ]);
   };
 
   const handleReset = () => {
@@ -191,6 +237,7 @@ function App() {
           isThinking={isThinking}
           onSendMessage={handleSendMessage}
           onReset={handleReset}
+          onShowErrorExample={handleShowErrorExample}
           mode={provider.configured && consent ? "openrouter" : "local"}
         />
       </main>

@@ -18,6 +18,8 @@
 >
 > **Declaración de alcance.** Este documento separa hechos verificados, observaciones acotadas, reportes históricos y mediciones pendientes. No presenta el macro reto como terminado, no atribuye resultados a alternativas no probadas y no selecciona una API o proveedor.
 
+> **Actualización al 15 de diciembre de 2026:** las secciones siguientes describen el corte del 14 de diciembre y no reflejan todos los cambios posteriores. El código actual incluye una ruta opcional de OpenRouter, habilitada solo con clave de servidor y consentimiento explícito; el modo local sigue disponible sin envío externo. Antes de llamar al proveedor, la aplicación bloquea patrones probables de correo, teléfono y documento. La integración usa herramientas de catálogo de solo lectura y limita la respuesta a evidencia/campos locales; no es generación libre. La evidencia vigente para las entregas de Semana 1 y Semana 2 está en [EVIDENCIA_IA_TRAYECTO_2_SEMANAS_1_2.md](EVIDENCIA_IA_TRAYECTO_2_SEMANAS_1_2.md). La prueba real con otro equipo sigue pendiente.
+
 ### Convenciones de evidencia
 
 - **Verificado en repositorio:** se comprobó mediante lectura de los archivos enlazados; no implica haber ejecutado sus pruebas en esta revisión.

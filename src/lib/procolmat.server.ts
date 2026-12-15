@@ -37,6 +37,14 @@ export async function answer(text: string, consent: boolean, evaluationModel?: s
   const local = generateBotResponse(text);
   // Never include the user's original query in a WhatsApp URL.
   if (local.whatsappCta) local.whatsappCta = { ...local.whatsappCta, url: EMPRESA_PROCOLMAT.whatsappUrl };
+  if (local.requiereRevisionHumana) {
+    return {
+      ...base,
+      reply: local,
+      mode: "derived",
+      notice: "Consulta de seguridad remitida a revisión humana. No se envió a OpenRouter.",
+    };
+  }
   const key = process.env["OPENROUTER_API_KEY"];
   if (!key || !consent) return { ...base, reply: local, mode: "local", notice: !key ? "Modo local por reglas: falta configurar OPENROUTER_API_KEY. No se envió nada a OpenRouter." : "Modo local: no has autorizado el envío a OpenRouter." };
   const retrieval = searchProducts({ query: text.slice(0, 300), limit: 35 });
@@ -104,6 +112,6 @@ export async function answer(text: string, consent: boolean, evaluationModel?: s
       reply: { sender: "bot", text: [...selectedEvidence.map((e) => e.text), ...lines].join("\n\n"), productos: selected.map(({ categoria, producto, presentacion, precio, moneda, observaciones }) => ({ categoria, producto, presentacion, precio, moneda, observaciones })), fuentes: [...new Map(sources.map((s) => [s.id, s])).values()], whatsappCta: { label: "Confirmar con asesor", url: EMPRESA_PROCOLMAT.whatsappUrl } },
     };
   } catch {
-    return { ...base, ...metrics(), mode: "error", notice: "OpenRouter no pudo responder con evidencia válida. No se cambió de modelo. Puedes continuar en modo local o hablar con un asesor.", reply: { ...base.reply, text: "No pude obtener una respuesta verificada de OpenRouter. Puedes elegir modo local o hablar con un asesor." } };
+    return { ...base, ...metrics(), mode: "error", notice: "OpenRouter no pudo responder con evidencia válida. No se cambió de modelo. Puedes continuar en modo local o hablar con un asesor.", reply: { ...base.reply, text: "No pude obtener una respuesta verificada de OpenRouter. Puedes elegir modo local o hablar con un asesor.", esError: true } };
   }
 }

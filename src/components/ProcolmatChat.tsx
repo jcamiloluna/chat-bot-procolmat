@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FC, type FormEvent } from "react";
 import {
   ArrowUp,
+  CircleAlert,
   Bot,
   ExternalLink,
   FileSpreadsheet,
@@ -20,6 +21,7 @@ interface ProcolmatChatProps {
   isThinking: boolean;
   onSendMessage: (text: string) => void;
   onReset: () => void;
+  onShowErrorExample: () => void;
   mode: "local" | "openrouter";
 }
 
@@ -41,6 +43,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
   isThinking,
   onSendMessage,
   onReset,
+  onShowErrorExample,
   mode,
 }) => {
   const [inputValue, setInputValue] = useState("");
@@ -72,7 +75,7 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
   return (
     <section
       aria-label="Asistente Virtual PROCOLMAT"
-      className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.12)] h-[calc(100vh-10.5rem)] min-h-[600px]"
+      className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.12)] h-[calc(100vh-10.5rem)] min-h-150"
     >
       {/* Barra de identidad del asistente */}
       <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-border bg-card shrink-0">
@@ -112,8 +115,9 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
           <strong className="font-semibold text-foreground">
             Estás hablando con una IA y esta puede cometer errores.
           </strong>{" "}
-          Confirma precios, disponibilidad y especificaciones con un asesor de{" "}
-          {EMPRESA_PROCOLMAT.nombre}.
+          No hace cotizaciones formales, no confirma inventario en tiempo real ni
+          decide si un producto es seguro o adecuado para tu obra. Confirma precios
+          y fichas con un asesor de {EMPRESA_PROCOLMAT.nombre}.
         </p>
       </div>
 
@@ -151,6 +155,14 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={onShowErrorExample}
+                className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand-orange"
+              >
+                <CircleAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                Ver ejemplo de error honesto
+              </button>
             </div>
 
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -187,7 +199,13 @@ export const ProcolmatChat: FC<ProcolmatChatProps> = ({
                   <span className="font-mono tabular-nums text-muted-foreground">{msg.timestamp}</span>
                 </div>
 
-                <div className="bg-card border border-border rounded-2xl rounded-tl-md px-4 py-3.5 space-y-3.5 shadow-sm">
+                <div className={`bg-card border ${msg.esError ? "border-destructive/50" : "border-border"} rounded-2xl rounded-tl-md px-4 py-3.5 space-y-3.5 shadow-sm`}>
+                  {msg.esError && (
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-destructive">
+                      <CircleAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                      Error: respuesta no disponible
+                    </p>
+                  )}
                   <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground/90">{msg.text}</p>
 
                   {msg.productos && msg.productos.length > 0 && (

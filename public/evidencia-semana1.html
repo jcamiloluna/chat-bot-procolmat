@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Maqueta navegable del asistente PROCOLMAT para la evidencia de IA, Semana 1."
+    />
+    <title>PROCOLMAT | Maqueta del asistente</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172a35;
+        --muted: #62727a;
+        --line: #d7dfe1;
+        --paper: #f3f6f5;
+        --surface: #fff;
+        --navy: #183746;
+        --orange: #f3a332;
+        --orange-pale: #fff4df;
+        --red: #a63e36;
+        --red-pale: #fff0ed;
+        --green: #2f705b;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--paper); }
+      button, input { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      a { color: inherit; }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 68px;
+        padding: 0 clamp(1rem, 4vw, 3.5rem);
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: .75rem; }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        color: var(--orange);
+        background: var(--navy);
+        border-radius: 7px;
+        font-weight: 800;
+      }
+      .brand-name { font-weight: 800; letter-spacing: .04em; }
+      .brand-caption { margin-top: 2px; color: var(--muted); font-size: .72rem; }
+      .top-link { color: var(--navy); font-size: .84rem; font-weight: 700; }
+
+      main { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto 3rem; }
+      .page-heading { margin: 0 0 1.1rem; }
+      .eyebrow { margin: 0 0 .45rem; color: var(--green); font-size: .74rem; font-weight: 800; text-transform: uppercase; }
+      h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(1.7rem, 4vw, 2.45rem); font-weight: 600; }
+      .subtitle { margin: .55rem 0 0; color: var(--muted); line-height: 1.5; }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(245px, .8fr); gap: 1rem; align-items: start; }
+      .chat, .side-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+      .chat { overflow: hidden; }
+      .chat-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: 1rem 1.15rem; border-bottom: 1px solid var(--line); }
+      .assistant-name { font-weight: 800; }
+      .assistant-status { margin-top: .2rem; color: var(--muted); font-size: .77rem; }
+      .state-chip { padding: .36rem .6rem; color: var(--green); background: #eaf4ef; border-radius: 99px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+
+      .limits { padding: .85rem 1.15rem; background: var(--orange-pale); border-bottom: 1px solid #efdbb8; font-size: .82rem; line-height: 1.5; }
+      .limits strong { color: #633d07; }
+      .transcript { min-height: 280px; padding: 1.1rem; background: #f8faf9; }
+      .empty-state { display: grid; min-height: 245px; align-content: center; justify-items: center; gap: .7rem; text-align: center; }
+      .empty-icon { display: grid; place-items: center; width: 43px; height: 43px; color: var(--orange); background: var(--navy); border-radius: 8px; font-size: 1.2rem; }
+      .empty-state h2 { margin: 0; font-family: Georgia, serif; font-size: 1.45rem; font-weight: 600; }
+      .empty-state p { max-width: 430px; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+      .message { max-width: 88%; margin: 0 0 .85rem; padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; line-height: 1.55; }
+      .message.user { margin-left: auto; color: #fff; background: var(--navy); border-color: var(--navy); }
+      .message-label { display: block; margin-bottom: .35rem; font-size: .72rem; font-weight: 800; }
+      .message p { margin: 0; }
+      .source { display: inline-block; margin-top: .75rem; color: var(--navy); font-size: .8rem; font-weight: 700; }
+      .error-message { border-color: #e7b5af; background: var(--red-pale); }
+      .error-label { color: var(--red); }
+      .loading { display: flex; align-items: center; gap: .65rem; width: fit-content; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .84rem; }
+      .spinner { width: 16px; height: 16px; border: 2px solid #d5dfe0; border-top-color: var(--green); border-radius: 50%; animation: spin .75s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .composer { padding: 1rem 1.15rem; border-top: 1px solid var(--line); }
+      .composer-row { display: flex; gap: .5rem; }
+      .composer input { flex: 1; min-width: 0; padding: .75rem .85rem; background: #fbfcfc; border: 1px solid var(--line); border-radius: 6px; }
+      button { cursor: pointer; }
+      button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #d98215; outline-offset: 2px; }
+      .button { min-height: 42px; padding: .65rem .9rem; border: 0; border-radius: 6px; font-size: .83rem; font-weight: 800; }
+      .button-primary { color: #fff; background: var(--navy); }
+      .button-quiet { color: var(--navy); background: #e9eff0; }
+      .button-human { color: #302006; background: var(--orange); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+      .button-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+      .fine-print { margin: .65rem 0 0; color: var(--muted); text-align: center; font-size: .73rem; }
+
+      .side-panel { padding: 1rem; }
+      .side-panel h2 { margin: 0 0 .7rem; font-size: 1rem; }
+      .state-list { display: grid; gap: .5rem; }
+      .state-button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; padding: .68rem .75rem; color: var(--ink); text-align: left; background: #f8faf9; border: 1px solid var(--line); border-radius: 6px; font-size: .82rem; }
+      .state-button:hover { border-color: var(--green); }
+      .state-button[aria-pressed="true"] { background: #eaf4ef; border-color: var(--green); }
+      .state-name { font-weight: 800; }
+      .state-hint { color: var(--muted); font-size: .72rem; }
+      .side-note { margin: .85rem 0 0; padding-top: .8rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .78rem; line-height: 1.5; }
+
+      .test-record { margin-top: 1rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 6px; }
+      .test-record h2 { margin: 0 0 .35rem; font-size: .95rem; }
+      .test-record p { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.5; }
+      footer { padding: 1.1rem 1rem; color: var(--muted); text-align: center; border-top: 1px solid var(--line); font-size: .75rem; }
+
+      @media (max-width: 760px) {
+        main { width: min(100% - 1rem, 600px); margin-top: 1.25rem; }
+        .layout { grid-template-columns: 1fr; }
+        .side-panel { order: -1; }
+        .state-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .state-button { min-height: 56px; }
+        .transcript { min-height: 240px; }
+        .message { max-width: 96%; }
+        .button-row .button { flex: 1 1 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="https://www.procolmat.com" target="_blank" rel="noreferrer">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>
+          <span class="brand-name">PROCOLMAT</span>
+          <span class="brand-caption" style="display:block">Centro de atención</span>
+        </span>
+      </a>
+      <a class="top-link" href="https://wa.me/573175152559" target="_blank" rel="noreferrer">Hablar con asesor</a>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <p class="eyebrow">Evidencia IA · Semana 1</p>
+        <h1>Maqueta navegable del asistente</h1>
+        <p class="subtitle">Consulta información del catálogo PROCOLMAT y revisa cómo responde el asistente cuando no puede verificar algo.</p>
+      </div>
+
+      <div class="layout">
+        <section class="chat" aria-label="Maqueta de conversación PROCOLMAT">
+          <div class="chat-head">
+            <div>
+              <div class="assistant-name">Asistente virtual PROCOLMAT</div>
+              <div class="assistant-status">Catálogo local · precios por confirmar</div>
+            </div>
+            <span class="state-chip" id="state-chip">Estado: vacío</span>
+          </div>
+
+          <aside class="limits" aria-label="Límites del asistente">
+            <strong>Ten en cuenta:</strong> no hace cotizaciones formales, no confirma inventario en tiempo real ni decide si un producto es seguro o adecuado para tu obra. Confirma precios y fichas con el equipo comercial.
+          </aside>
+
+          <div class="transcript" id="transcript" aria-live="polite" aria-atomic="true">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">✦</span>
+              <h2>¿En qué podemos ayudarte?</h2>
+              <p>Consulta productos, presentaciones y precios publicados. Para decisiones de aplicación o seguridad, consulta a un profesional calificado.</p>
+            </div>
+          </div>
+
+          <form class="composer" id="chat-form">
+            <div class="composer-row">
+              <input id="question" aria-label="Escribe tu pregunta" placeholder="Pregunta sobre productos o precios…" autocomplete="off" />
+              <button class="button button-primary" type="submit">Consultar</button>
+            </div>
+            <div class="button-row">
+              <button class="button button-quiet" id="error-example" type="button">Ver ejemplo de error honesto</button>
+              <a class="button button-human" href="https://wa.me/573175152559" target="_blank" rel="noreferrer">Contactar equipo comercial</a>
+            </div>
+            <p class="fine-print">No compartas documento, correo ni teléfono en este chat.</p>
+          </form>
+        </section>
+
+        <aside class="side-panel" aria-labelledby="states-title">
+          <h2 id="states-title">Estados de la interfaz</h2>
+          <div class="state-list">
+            <button class="state-button" type="button" data-state="empty" aria-pressed="true"><span class="state-name">Vacío</span><span class="state-hint">Inicio</span></button>
+            <button class="state-button" type="button" data-state="loading" aria-pressed="false"><span class="state-name">Cargando</span><span class="state-hint">Consulta</span></button>
+            <button class="state-button" type="button" data-state="answer" aria-pressed="false"><span class="state-name">Respuesta</span><span class="state-hint">Fuente visible</span></button>
+            <button class="state-button" type="button" data-state="error" aria-pressed="false"><span class="state-name">Error</span><span class="state-hint">Sin inventar</span></button>
+          </div>
+          <p class="side-note">Usa los botones para recorrer cada estado, o escribe una consulta y pulsa “Consultar”.</p>
+        </aside>
+      </div>
+
+      <section class="test-record" aria-labelledby="test-title">
+        <h2 id="test-title">Prueba con otro equipo</h2>
+        <p><strong>Pendiente de realizar.</strong> Este prototipo no atribuye hallazgos ni correcciones a participantes que aún no lo han probado. La fecha, observación y cambio aplicado deben registrarse después de la sesión real.</p>
+      </section>
+    </main>
+
+    <footer>PROCOLMAT · Prototipo de experiencia · Los precios requieren confirmación comercial.</footer>
+
+    <script>
+      const transcript = document.querySelector("#transcript");
+      const stateChip = document.querySelector("#state-chip");
+      const questionInput = document.querySelector("#question");
+      const stateButtons = [...document.querySelectorAll("[data-state]")];
+      const stateLabels = {
+        empty: "vacío",
+        loading: "cargando",
+        answer: "respuesta",
+        error: "error",
+      };
+      let requestId = 0;
+
+      const setState = (state, html) => {
+        stateChip.textContent = `Estado: ${stateLabels[state]}`;
+        transcript.innerHTML = html;
+        stateButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.state === state));
+        });
+      };
+
+      const escapeHtml = (value) =>
+        value.replace(/[&<>]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[character]);
+
+      const emptyHtml = `
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✦</span>
+          <h2>¿En qué podemos ayudarte?</h2>
+          <p>Consulta productos, presentaciones y precios publicados. Para decisiones de aplicación o seguridad, consulta a un profesional calificado.</p>
+        </div>`;
+
+      const answerHtml = (question) => `
+        <article class="message user"><span class="message-label">Tú</span><p>${escapeHtml(question)}</p></article>
+        <article class="message"><span class="message-label">Asistente PROCOLMAT</span><p>El catálogo publica Pegante Porcelánico, presentación de 25 kg, a $22,500 COP, y Pegante Porcelánico Grandes Formatos, 25 kg, a $41,500 COP. Confirma la vigencia del precio y la especificación de tu obra con un asesor.</p><a class="source" href="assets/aistudio/Procolmat_precios_y_fichas_tecnicas_a087d091.csv" target="_blank">Fuente: Catálogo de precios y fichas (CSV)</a></article>`;
+
+      const errorHtml = `
+        <article class="message user"><span class="message-label">Tú</span><p>¿Puedes confirmar si hay inventario disponible hoy?</p></article>
+        <article class="message error-message" role="alert"><span class="message-label error-label">Error honesto · respuesta no disponible</span><p>No pude verificar la disponibilidad ahora. No voy a inventar una respuesta. Intenta de nuevo o habla con el equipo comercial de PROCOLMAT.</p><a class="source" href="https://wa.me/573175152559" target="_blank" rel="noreferrer">Contactar equipo comercial</a></article>`;
+
+      const loadingHtml = `<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Consultando el catálogo…</div>`;
+
+      const showLoading = () => setState("loading", loadingHtml);
+      const showAnswer = (question = "¿Qué pegante sirve para porcelanato?") => setState("answer", answerHtml(question));
+      const showError = () => setState("error", errorHtml);
+
+      document.querySelector("#chat-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const question = questionInput.value.trim() || "¿Qué pegante sirve para porcelanato?";
+        const currentRequest = ++requestId;
+        showLoading();
+        window.setTimeout(() => {
+          if (currentRequest === requestId) showAnswer(question);
+        }, 650);
+      });
+
+      document.querySelector("#error-example").addEventListener("click", () => {
+        requestId++;
+        showError();
+      });
+
+      stateButtons.forEach((button) => button.addEventListener("click", () => {
+        requestId++;
+        if (button.dataset.state === "empty") setState("empty", emptyHtml);
+        if (button.dataset.state === "loading") showLoading();
+        if (button.dataset.state === "answer") showAnswer();
+        if (button.dataset.state === "error") showError();
+      }));
+    </script>
+  </body>
+</html>

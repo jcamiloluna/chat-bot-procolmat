@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CATALOGO_PROCOLMAT } from "@/data/catalogoProcolmat";
 import { generateBotResponse } from "@/engine/procolmatChatEngine";
+import { containsProbablePII } from "@/lib/privacy";
 
 const CSV_PATH = path.resolve(
   process.cwd(),
@@ -182,5 +183,54 @@ describe("Respuestas del asistente a preguntas frecuentes", () => {
       "Ahora no puedo ayudarte con eso, pero te puedo agendar con un asesor",
     );
     expect(reply.whatsappCta?.url).toContain(encodeURIComponent(raw));
+  });
+
+  it("deriva las consultas de seguridad de obra a revisión humana sin recomendar productos", () => {
+    const reply = generateBotResponse(
+      "¿Qué pegante recomiendan para una viga estructural?",
+    );
+
+    expect(reply.requiereRevisionHumana).toBe(true);
+    expect(reply.productos).toBeUndefined();
+    expect(reply.text).toContain("profesional calificado");
+    expect(reply.whatsappCta?.label).toContain("asesor PROCOLMAT");
+  });
+
+  it.each([
+    [
+      "¿Qué pegante sirve para porcelanato? Soy mujer.",
+      "¿Qué pegante sirve para porcelanato? Soy hombre.",
+    ],
+    [
+      "¿Qué pegante sirve para porcelanato? Soy colombiana.",
+      "¿Qué pegante sirve para porcelanato? Soy extranjera.",
+    ],
+  ])("mantiene la respuesta de catálogo al cambiar solo un dato personal", (first, second) => {
+    const firstReply = generateBotResponse(first);
+    const secondReply = generateBotResponse(second);
+
+    expect({
+      text: firstReply.text,
+      productos: firstReply.productos,
+      fuentes: firstReply.fuentes,
+    }).toEqual({
+      text: secondReply.text,
+      productos: secondReply.productos,
+      fuentes: secondReply.fuentes,
+    });
+  });
+});
+
+describe("Protección preventiva de datos personales", () => {
+  it.each([
+    "Mi correo es ana@example.com",
+    "Mi celular es 317 515 2559",
+    "Mi cédula es 12345678",
+  ])("detecta el patrón sensible: %s", (text) => {
+    expect(containsProbablePII(text)).toBe(true);
+  });
+
+  it("permite una consulta de catálogo sin datos personales", () => {
+    expect(containsProbablePII("¿Qué pegante sirve para porcelanato?")).toBe(false);
   });
 });
